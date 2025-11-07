@@ -49,11 +49,29 @@ class TestAccountService(TestCase):
     def tearDown(self):
         """Runs once after each test case"""
         db.session.remove()
+    
+    def test_read_an_account(self):
+        """It should Read an Account"""
+        # 1. Create an account first
+        account_data = {"name": "John", "email": "john@example.com"}
+        create_resp = self.client.post("/accounts", json=account_data)
+        self.assertEqual(create_resp.status_code, 201)
+        new_account = create_resp.get_json()
+        account_id = new_account["id"]
+
+    # 2. Read the created account
+    resp = self.client.get(f"/accounts/{account_id}")
+    self.assertEqual(resp.status_code, 200)
+    data = resp.get_json()
+
+    # 3. Verify content
+    self.assertEqual(data["name"], "John")
+    self.assertEqual(data["email"], "john@example.com")
 
     ######################################################################
     #  H E L P E R   M E T H O D S
     ######################################################################
-
+    
     def _create_accounts(self, count):
         """Factory method to create accounts in bulk"""
         accounts = []
